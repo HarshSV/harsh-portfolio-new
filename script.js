@@ -40,7 +40,7 @@ const SHOTS = { navrist: ['shots/navrist-1.jpg', 'shots/navrist-3.jpg', 'shots/n
 const PROJECTS = [
   { title: 'Navrist AI', status: 'Deployed', tag: 'ai.navrist.com', stack: 'Python · RAG · Supabase',
     bg: 'linear-gradient(135deg,#2a1b52,#a476ff)', code: PROFILE, link: 'https://ai.navrist.com', shots: SHOTS.navrist },
-  { title: 'Hilux Nomads', status: 'In development', tag: 'hiluxnomads.com', stack: 'Cinematic automotive site',
+  { title: 'Hilux Nomads', status: 'Deployed', tag: 'hiluxnomads.com', stack: 'Cinematic automotive site',
     bg: 'linear-gradient(135deg,#1a1a1a,#5a4a2a 60%,#d9a441)', code: PROFILE, link: 'https://hiluxnomads.com', shots: SHOTS.hilux },
   { title: 'PitchHop', status: 'In development', tag: 'Cricket fan trips', stack: 'Next.js · TypeScript',
     bg: 'linear-gradient(135deg,#0f3d2e,#1f5a45 55%,#d9ae62)', code: 'https://github.com/HarshSV/PitchHop', link: 'https://github.com/HarshSV/PitchHop', shots: SHOTS.pitchhop },

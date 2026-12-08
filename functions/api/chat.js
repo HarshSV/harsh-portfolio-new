@@ -19,7 +19,7 @@ PROJECTS
 - Navrist AI: autonomous equity research agent (Python, RAG, Supabase, LLM orchestration), live at ai.navrist.com.
 - AI VoiceAgent Platform: real-time conversational voice assistant using NVIDIA PersonaPlex (Python, FastAPI, LLM integration), with speech-to-text and text-to-speech pipelines, FastAPI conversation management and prompt engineering.
 - Predictive Intelligence System: machine-learning predictive analytics for business intelligence and forecasting (Python, scikit-learn): data preprocessing, feature engineering, model optimization, and end-to-end training, evaluation and inference pipelines.
-- Hilux Nomads: a cinematic automotive website, in development (hiluxnomads.com).
+- Hilux Nomads: a cinematic automotive website, live at hiluxnomads.com.
 - PitchHop: a website for hosted group trips to Indian cricket matches (Next.js and TypeScript), in development, code at github.com/HarshSV/PitchHop.
 - Hoppin: a Mumbai nightlife website where groups coordinate club entry as a crew (Next.js and TypeScript), in development, code at github.com/HarshSV/Hoppin.
 - More projects and code are on GitHub: github.com/HarshSV.
@@ -52,7 +52,7 @@ PERSONAL
 - What he enjoys most: building AI products end to end from scratch, especially ones where accuracy and reliability matter.
 
 MORE ABOUT PROJECTS
-- Hilux Nomads is a freelance project. Hilux Nomads (hiluxnomads.com) is a premium, cinematic automotive website; it is currently a private preview / coming soon.
+- Hilux Nomads is a freelance project. Hilux Nomads (hiluxnomads.com) is a premium, cinematic automotive website; it is live and deployed.
 - PitchHop lets cricket fans pick a proposed tour, choose their city and join a hosted group heading to the ground; tours are proposals and nothing is bookable yet. Hoppin helps groups find a crew for club entry in Mumbai (sample data, no real login or payments yet; venue staff decide entry, never guaranteed). Both are personal builds that are still in development and not publicly deployed.
 - The AI VoiceAgent Platform and Predictive Intelligence System are his own personal builds and have not been shipped or deployed publicly. Navrist AI is live at ai.navrist.com.
 - GitHub (github.com/HarshSV) also has: a fundamental research agent (Python), an address-book API (Python), a CRM dashboard (JavaScript), and data analytics projects using Excel, Power BI, Tableau, Python and SQL.
