@@ -35,16 +35,17 @@ const GO = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.0037 9.414
 
 const PROFILE = 'https://github.com/HarshSV';
 // real screenshots of the live sites; add files to /shots and list them here
-const SHOTS = { navrist: ['shots/navrist-1.jpg', 'shots/navrist-3.jpg', 'shots/navrist-2.jpg'], hilux: ['shots/hilux-1.jpg', 'shots/hilux-3.jpg', 'shots/hilux-4.jpg'] };
+const SHOTS = { navrist: ['shots/navrist-1.jpg', 'shots/navrist-3.jpg', 'shots/navrist-2.jpg'], hilux: ['shots/hilux-1.jpg', 'shots/hilux-3.jpg', 'shots/hilux-4.jpg'],
+  pitchhop: ['shots/pitchhop-1.png', 'shots/pitchhop-2.png', 'shots/pitchhop-3.png'], hoppin: ['shots/hoppin-1.png', 'shots/hoppin-2.png', 'shots/hoppin-3.png'] };
 const PROJECTS = [
   { title: 'Navrist AI', status: 'Deployed', tag: 'ai.navrist.com', stack: 'Python · RAG · Supabase',
     bg: 'linear-gradient(135deg,#2a1b52,#a476ff)', code: PROFILE, link: 'https://ai.navrist.com', shots: SHOTS.navrist },
   { title: 'Hilux Nomads', status: 'In development', tag: 'hiluxnomads.com', stack: 'Cinematic automotive site',
     bg: 'linear-gradient(135deg,#1a1a1a,#5a4a2a 60%,#d9a441)', code: PROFILE, link: 'https://hiluxnomads.com', shots: SHOTS.hilux },
-  { title: 'HeatCharting', status: 'Live NSE liquidity heatmap', tag: 'Market data', stack: 'TypeScript · Python',
-    bg: 'linear-gradient(135deg,#06222b,#14b8a6 55%,#f97316)', code: PROFILE, link: PROFILE },
-  { title: 'Drawify', status: 'AI-powered creative web app', tag: 'Creative AI', stack: 'Next.js · TypeScript',
-    bg: 'linear-gradient(135deg,#1a1033,#6d4aff 55%,#ff6ac1)', code: PROFILE, link: PROFILE },
+  { title: 'PitchHop', status: 'In development', tag: 'Cricket fan trips', stack: 'Next.js · TypeScript',
+    bg: 'linear-gradient(135deg,#0f3d2e,#1f5a45 55%,#d9ae62)', code: 'https://github.com/HarshSV/PitchHop', link: 'https://github.com/HarshSV/PitchHop', shots: SHOTS.pitchhop },
+  { title: 'Hoppin', status: 'In development', tag: 'Mumbai nightlife crews', stack: 'Next.js · TypeScript',
+    bg: 'linear-gradient(135deg,#141214,#3b4a12 55%,#c6ff3d)', code: 'https://github.com/HarshSV/Hoppin', link: 'https://github.com/HarshSV/Hoppin', shots: SHOTS.hoppin },
 ];
 
 /* ---------- render ---------- */
