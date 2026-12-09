@@ -848,9 +848,9 @@ body.splashing .lead, body.splashing .hero h1, body.splashing .sub, body.splashi
 /* glowing orb cursor (mouse only; script adds .orb-cursor, the system cursor stays in text fields) */
 .orb, .orb-core { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100000; opacity: 0; transition: opacity .2s; will-change: transform; }
 .orb.on, .orb-core.on { opacity: 1; }
-.orb { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #a476ff;
+.orb { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #a476ff;
   background: radial-gradient(circle at 35% 30%, #c9adff66, #a476ff33 60%, #a476ff14);
-  box-shadow: 0 0 22px #a476ff88, inset 0 0 12px #a476ff55; transition: opacity .2s; }
-.orb-core { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff, 0 0 14px #a476ff; }
+  box-shadow: 0 0 12px #a476ff77, inset 0 0 6px #a476ff55; transition: opacity .2s; }
+.orb-core { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #fff, 0 0 9px #a476ff; }
 html.orb-cursor, html.orb-cursor * { cursor: none !important; }
 html.orb-cursor input, html.orb-cursor textarea, html.orb-cursor [contenteditable="true"] { cursor: text !important; }

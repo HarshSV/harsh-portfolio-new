@@ -581,7 +581,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
     core.style.transform = `translate3d(${mx}px,${my}px,0) translate(-50%,-50%) scale(${cs.toFixed(3)})`;
   };
   const loop = () => {
-    const ts = down ? .8 : hot ? 1.55 : 1, tc = down ? .7 : hot ? .6 : 1;
+    const ts = down ? .8 : hot ? 1.4 : 1, tc = down ? .7 : hot ? .6 : 1;
     ox += (mx - ox) * .2; oy += (my - oy) * .2; sc += (ts - sc) * .22; cs += (tc - cs) * .22; paint();
     raf = (Math.abs(mx - ox) + Math.abs(my - oy) > .15 || Math.abs(ts - sc) > .005 || Math.abs(tc - cs) > .005) ? requestAnimationFrame(loop) : 0;
   };
