@@ -566,77 +566,49 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 })();
 
 
-/* ---------- cursor: moving the mouse types code ---------- */
+/* ---------- glowing orb cursor (mouse only): a bright core on the pointer, a soft orb trailing it ---------- */
 (() => {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = document.createElement('canvas');
-  cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1;
-  const size = () => { dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); addEventListener('resize', size);
-
-  const SNIP = 'def build(agent): data = rag.fetch("stocks") # 2000 rows  scores = [calc(x) for x in data]  return llm.explain(scores)  if ok: ship() # 100% accurate  async def run(): await agent.plan() => { ai: true } </> import torch; x = 0x1f; ';
-  const KW = /^(def|return|import|async|await|if|for|in)$/;
-  // colour each character by the kind of token it belongs to
-  const kind = [];
-  { let i = 0; const re = /("[^"]*"|#[^\n]*?(?=  |$)|\b\w+\b|\S|\s)/g; let m;
-    const s = SNIP; while ((m = re.exec(s))) { const t = m[0]; let k = 'p';
-      if (t[0] === '"') k = 's'; else if (t[0] === '#') k = 'c'; else if (KW.test(t)) k = 'k'; else if (/^\d/.test(t)) k = 'n'; else if (/^[A-Za-z_]\w*$/.test(t) && s[m.index + t.length] === '(') k = 'f';
-      for (let c = 0; c < t.length; c++) kind.push(k); i += t.length; } }
-  const COL = { k: '199,146,255', s: '141,255,156', n: '255,184,108', f: '127,216,255', c: '243,243,243', p: '223,223,223' };
-  const ALPHA = { c: .38, p: .8, k: .95, s: .95, n: .95, f: .95 };
-
-  const chars = [];
-  let idx = 0, mx = -99, my = -99, px = null, py = null, acc = 0, on = false, raf = 0, idle = 0, dir = 0;
-  function emit(x, y) {
-    let ch = SNIP[idx % SNIP.length], k = kind[idx % kind.length] || 'p'; idx++;
-    if (ch === ' ') { ch = SNIP[idx % SNIP.length]; k = kind[idx % kind.length] || 'p'; idx++; }
-    chars.push({ ch, k, x: x + (Math.random() - .5) * 6, y: y - 10 - Math.random() * 8, life: 0, max: 70 + Math.random() * 25, big: 1 });
-  }
+  const orb = document.createElement('div'), core = document.createElement('div');
+  orb.className = 'orb'; core.className = 'orb-core';
+  orb.setAttribute('aria-hidden', 'true'); core.setAttribute('aria-hidden', 'true');
+  document.body.append(orb, core);
+  const HOT = 'a, button, [role="button"], summary, label, select, .skill, .chat-fab, .more';
+  const TXT = 'input, textarea, [contenteditable="true"]';
+  let mx = -99, my = -99, ox = -99, oy = -99, sc = 1, cs = 1, raf = 0, shown = false, hot = false, txt = false, down = false;
+  const paint = () => {
+    orb.style.transform = `translate3d(${ox.toFixed(1)}px,${oy.toFixed(1)}px,0) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+    core.style.transform = `translate3d(${mx}px,${my}px,0) translate(-50%,-50%) scale(${cs.toFixed(3)})`;
+  };
+  const loop = () => {
+    const ts = down ? .8 : hot ? 1.55 : 1, tc = down ? .7 : hot ? .6 : 1;
+    ox += (mx - ox) * .2; oy += (my - oy) * .2; sc += (ts - sc) * .22; cs += (tc - cs) * .22; paint();
+    raf = (Math.abs(mx - ox) + Math.abs(my - oy) > .15 || Math.abs(ts - sc) > .005 || Math.abs(tc - cs) > .005) ? requestAnimationFrame(loop) : 0;
+  };
+  const show = on => {
+    if (on === shown) return; shown = on;
+    orb.classList.toggle('on', on && !txt); core.classList.toggle('on', on && !txt);
+    document.documentElement.classList.toggle('orb-cursor', on);
+  };
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
+    if (!shown) { ox = mx = e.clientX; oy = my = e.clientY; }
     mx = e.clientX; my = e.clientY;
-    if (px !== null) {
-      acc += Math.hypot(mx - px, my - py);
-      while (acc > 15) { acc -= 15; emit(mx, my); if (chars.length > 60) chars.shift(); }
-    }
-    px = mx; py = my; idle = 0;
-    if (!on) { on = true; raf = requestAnimationFrame(loop); }
+    show(true);
+    if (!raf) raf = requestAnimationFrame(loop);
+    core.style.transform = `translate3d(${mx}px,${my}px,0) translate(-50%,-50%) scale(${cs.toFixed(3)})`;
   }, { passive: true });
-  addEventListener('pointerdown', e => {
+  document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
-    'git push'.split('').forEach((c, i) => chars.push({ ch: c, k: 'f', x: e.clientX + (i - 4) * 9, y: e.clientY - 16, life: -i * 2, max: 90, big: 1.25 }));
-    if (!on) { on = true; raf = requestAnimationFrame(loop); }
+    const t = e.target.closest ? e.target : e.target.parentElement;
+    const nt = !!(t && t.closest(TXT)), nh = !nt && !!(t && t.closest(HOT));
+    if (nt !== txt) { txt = nt; orb.classList.toggle('on', shown && !txt); core.classList.toggle('on', shown && !txt); }
+    if (nh !== hot) { hot = nh; if (!raf) raf = requestAnimationFrame(loop); }
   }, { passive: true });
-  document.addEventListener('pointerleave', () => { px = null; mx = -99; });
-
-  function loop(t) {
-    raf = 0; ctx.clearRect(0, 0, W, H);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    for (let i = chars.length - 1; i >= 0; i--) {
-      const c = chars[i]; c.life++;
-      if (c.life < 0) continue;
-      const k = 1 - c.life / c.max;
-      if (k <= 0) { chars.splice(i, 1); continue; }
-      const pop = Math.min(1, c.life / 6), a = Math.min(1, k * 1.6) * (ALPHA[c.k] || .8) * .35;
-      c.y -= .25;
-      ctx.font = (600 | 0) + ' ' + (13 * c.big * (.6 + .4 * pop)).toFixed(1) + 'px ui-monospace, "Cascadia Code", Consolas, Menlo, monospace';
-      ctx.fillStyle = 'rgba(' + COL[c.k] + ',' + a + ')';
-      ctx.fillText(c.ch, c.x, c.y);
-    }
-    // blinking caret that sits at the cursor, like the next character is about to be typed
-    if (mx > 0) {
-      const blink = (Math.floor(t / 450) % 2) ? 1 : .25;
-      ctx.fillStyle = 'rgba(164,118,255,' + (.45 * blink) + ')';
-      ctx.fillRect(mx + 12, my - 22, 2, 15);
-    }
-    idle++;
-    if (idle > 150 && !chars.length) { on = false; ctx.clearRect(0, 0, W, H); return; }
-    raf = requestAnimationFrame(loop);
-  }
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { down = true; if (!raf) raf = requestAnimationFrame(loop); } }, { passive: true });
+  addEventListener('pointerup', () => { down = false; if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => show(false));
+  document.documentElement.addEventListener('mouseenter', () => { if (mx > 0) show(true); });
 })();
 
 
