@@ -867,3 +867,11 @@ input, textarea, .msg, .chat-log { -webkit-user-select: text; user-select: text;
   .icon-btn:active, .btns a:active, .more:active, button[type=submit]:active { transform: scale(.94); }
   .skill:active { transform: scale(.99); }
 }
+
+/* phones: cheap, GPU-only motion so the page doesn't feel static (transform animations only, nothing repaints) */
+.lite .liquid i:nth-child(1), .lite .liquid i:nth-child(2) { display: block; will-change: transform; }
+.lite .liquid i:nth-child(1) { animation: dr1 22s ease-in-out infinite alternate !important; }
+.lite .liquid i:nth-child(2) { animation: dr2 28s ease-in-out infinite alternate !important; }
+@keyframes dr1 { to { transform: translate3d(34vw, 22vh, 0); } }
+@keyframes dr2 { to { transform: translate3d(-40vw, -18vh, 0); } }
+@media (prefers-reduced-motion: reduce) { .lite .liquid i { animation: none !important; } }

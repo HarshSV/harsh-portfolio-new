@@ -1,5 +1,13 @@
 const LITE = matchMedia('(pointer: coarse)').matches || innerWidth < 768;
 if (LITE) document.documentElement.classList.add('lite');
+/* layout cache: scroll handlers read cached page positions instead of forcing layout on every scroll frame */
+const pageTop = el => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+const relayout = []; let rlRaf = 0, lastScroll = 0;
+const scheduleRelayout = () => { if (!rlRaf) rlRaf = requestAnimationFrame(() => { rlRaf = 0; relayout.forEach(f => f()); }); };
+addEventListener('resize', scheduleRelayout); addEventListener('load', scheduleRelayout);
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleRelayout);
+if (window.ResizeObserver) new ResizeObserver(scheduleRelayout).observe(document.body);
 /* ---------- content ---------- */
 const TECH = [
   ['Python', 'svg/python.svg'], ['FastAPI', 'svg/fastapi.svg'], ['JavaScript', 'svg/javaScript.svg'], ['TypeScript', 'svg/typeScript.svg'],
@@ -36,7 +44,7 @@ const GO = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.0037 9.414
 const PROFILE = 'https://github.com/HarshSV';
 // real screenshots of the live sites; add files to /shots and list them here
 const SHOTS = { navrist: ['shots/navrist-1.jpg', 'shots/navrist-3.jpg', 'shots/navrist-2.jpg'], hilux: ['shots/hilux-1.jpg', 'shots/hilux-3.jpg', 'shots/hilux-4.jpg'],
-  pitchhop: ['shots/pitchhop-1.png', 'shots/pitchhop-2.png', 'shots/pitchhop-3.png'], hoppin: ['shots/hoppin-1.png', 'shots/hoppin-2.png', 'shots/hoppin-3.png'] };
+  pitchhop: ['shots/pitchhop-1.jpg', 'shots/pitchhop-2.jpg', 'shots/pitchhop-3.jpg'], hoppin: ['shots/hoppin-1.jpg', 'shots/hoppin-2.jpg', 'shots/hoppin-3.jpg'] };
 const PROJECTS = [
   { title: 'Navrist AI', status: 'Deployed', tag: 'ai.navrist.com', stack: 'Python · RAG · Supabase',
     bg: 'linear-gradient(135deg,#2a1b52,#a476ff)', code: PROFILE, link: 'https://ai.navrist.com', shots: SHOTS.navrist },
@@ -108,18 +116,21 @@ document.getElementById('year').textContent = new Date().getFullYear();
 /* ---------- nav ---------- */
 const nav = document.getElementById('main-nav');
 let raf = 0;
-function updateNav() { nav.classList.toggle('scrolling', scrollY > 0); raf = 0; }
+let navScr = false;
+function updateNav() { raf = 0; const on = scrollY > 0; if (on !== navScr) { navScr = on; nav.classList.toggle('scrolling', on); } }
 addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(updateNav); }, { passive: true });
 updateNav();
 
 const links = [...document.querySelectorAll('#main-nav a')];
 const secs = [...document.querySelectorAll('main section[id]')].filter(s => links.some(l => l.getAttribute('href') === '#' + s.id));
-let curId = '', navRaf = 0;
+let curId = '', navRaf = 0, secTop = [];
+const calcSecs = () => { secTop = secs.map(pageTop); };
+relayout.push(calcSecs); calcSecs();
 function setActive() {
   navRaf = 0;
   let id = secs[0].id;
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-  secs.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * .4) id = s.id; });
+  secs.forEach((s, i) => { if (secTop[i] - scrollY <= innerHeight * .4) id = s.id; });
   if (atEnd) id = secs[secs.length - 1].id;
   if (scrollY < 40) id = secs[0].id;
   if (id === curId) return;
@@ -184,7 +195,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   }
   function tick(now) {
     if (!visible) { running = false; return; }
-    if (now - last >= STEP) {
+    if (now - last >= STEP && !(LITE && now - lastScroll < 140)) {
       last = now;
       const n = Math.max(2, cols * rows * .015 | 0);
       for (let k = 0; k < n; k++) {
@@ -216,10 +227,13 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   const items = [...tl.children];
   let tick = 0;
   let lastP = -1, lastBar = -1; const litState = items.map(() => false);
+  let tlTop = 0, tlH = 1, itTop = [], docH = 0;
+  const calcTl = () => { tlTop = pageTop(tl); tlH = tl.offsetHeight || 1; itTop = items.map(pageTop); docH = document.documentElement.scrollHeight; };
+  relayout.push(calcTl); calcTl();
   function onScroll() {
     tick = 0;
-    const max = document.documentElement.scrollHeight - innerHeight, mid = innerHeight * .6;
-    const r = tl.getBoundingClientRect(), tops = items.map(li => li.getBoundingClientRect().top);
+    const max = docH - innerHeight, mid = innerHeight * .6;
+    const r = { top: tlTop - scrollY, height: tlH }, tops = itTop.map(t => t - scrollY);
     const b = max > 0 ? scrollY / max : 0;
     if (Math.abs(b - lastBar) > .0005) { bar.style.transform = `scaleX(${b})`; lastBar = b; }
     const p = Math.min(1, Math.max(0, (mid - r.top) / r.height));
@@ -285,10 +299,12 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   };
   wrap(intro);
   const words = [...intro.querySelectorAll('.w')];
-  let lit = 0, f = 0;
+  let lit = 0, f = 0, inTop = 0;
+  const calcIn = () => { inTop = pageTop(intro); };
+  relayout.push(calcIn); calcIn();
   function update() {
     f = 0;
-    const r = intro.getBoundingClientRect(), vh = innerHeight;
+    const r = { top: inTop - scrollY }, vh = innerHeight;
     const p = Math.min(1, Math.max(0, (vh * .9 - r.top) / (vh * .6)));
     const n = Math.round(p * words.length);
     if (n === lit) return;
@@ -432,6 +448,10 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   for (let i = 0; i < NC; i++) { const d = fib(NC, i); pts.push({ t: [d[0] * .72, d[1] * .72, d[2] * .72], s: [rs(), rs(), rs()], dl: Math.random() * .7, core: true, y: d[1] }); }
   for (let i = 0; i < ND; i++) { const d = fib(ND, i), r = 1.95 + Math.random() * .3; pts.push({ t: [d[0] * r, d[1] * r, d[2] * r], s: [rs(), rs(), rs()], dl: Math.random() * .9, core: false, tw: Math.random() * 6 }); }
 
+  let cvTop = 0, cvLeft = 0;
+  const calcCv = () => { let y = 0, x = 0; for (let n = cv; n; n = n.offsetParent) { y += n.offsetTop; x += n.offsetLeft; } cvTop = y; cvLeft = x; };
+  relayout.push(calcCv); calcCv();
+  const cvRect = () => ({ left: cvLeft - scrollX, top: cvTop - scrollY });
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, 1.5); W = wrap.clientWidth; H = wrap.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size();
@@ -478,7 +498,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
     // points
     const px = ptr ? ptr[0] : -999, py = ptr ? ptr[1] : -999;
     const bot = window.__bot; let bx = -999, by = -999, br = 0, bsp = 0;
-    if (bot) { const rc = cv.getBoundingClientRect(); bx = bot.x - rc.left; by = bot.y - rc.top; br = bot.r * 2.3; bsp = Math.min(Math.hypot(bot.vx, bot.vy), 40); }
+    if (bot) { const rc = cvRect(); bx = bot.x - rc.left; by = bot.y - rc.top; br = bot.r * 2.3; bsp = Math.min(Math.hypot(bot.vx, bot.vy), 40); }
     pts.forEach(p => {
       const e = reduced ? 1 : ease(clamp((T - p.dl) / 1.7, 0, 1));
       const sc = p.core ? pulse : 1;
@@ -534,12 +554,12 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   let lastDraw = 0;
   function loop(now) {
     raf = 0; if (!running) return;
-    if (LITE && now - lastDraw < 33) { raf = requestAnimationFrame(loop); return; }
+    if (LITE && (now - lastDraw < 33 || now - lastScroll < 140)) { raf = requestAnimationFrame(loop); return; }
     lastDraw = now;
     if (!dragging) {
       yaw += vyaw + (reduced ? 0 : .0028) * speed; vyaw *= .94;
       const bt = window.__bot;
-      if (bt && bt.moving) { const rc = cv.getBoundingClientRect(), dd = Math.hypot(bt.x - (rc.left + W / 2), bt.y - (rc.top + H / 2)), pr = clamp(1 - dd / (Math.min(W, H) * .75), 0, 1); vyaw += clamp(bt.vx, -40, 40) * .00005 * pr; }
+      if (bt && bt.moving) { const rc = cvRect(), dd = Math.hypot(bt.x - (rc.left + W / 2), bt.y - (rc.top + H / 2)), pr = clamp(1 - dd / (Math.min(W, H) * .75), 0, 1); vyaw += clamp(bt.vx, -40, 40) * .00005 * pr; }
       if (ptr) pitch += ((.38 + (ptr[1] / H - .5) * .5) - pitch) * .04;
     }
     frame(now);
