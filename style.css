@@ -854,3 +854,16 @@ body.splashing .lead, body.splashing .hero h1, body.splashing .sub, body.splashi
 .orb-core { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px #fff, 0 0 9px #a476ff; }
 html.orb-cursor, html.orb-cursor * { cursor: none !important; }
 html.orb-cursor input, html.orb-cursor textarea, html.orb-cursor [contenteditable="true"] { cursor: text !important; }
+
+/* touch screens: no blue tap box, no double-tap-zoom delay, and no hover effects that stay stuck after a tap */
+html { -webkit-tap-highlight-color: transparent; }
+* { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+a, button, summary, label, .skill, .more, .icon-btn, .btns a, #main-nav, .card, .wall-item, .chat-fab { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+input, textarea, .msg, .chat-log { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+@media (hover: none), (pointer: coarse) {
+  .icon-btn:hover, .btns a:hover, .more:hover, button[type=submit]:hover, .art-replay:hover, .chat-form button:hover, .chat-sugg button:hover, .msg-go:hover { transform: none; box-shadow: none; filter: none; }
+  .wall-item:hover img, .card:hover .shot, .card:hover .shot::before { transform: none; }
+  .chat-form button:hover svg { transform: none; }
+  .icon-btn:active, .btns a:active, .more:active, button[type=submit]:active { transform: scale(.94); }
+  .skill:active { transform: scale(.99); }
+}
