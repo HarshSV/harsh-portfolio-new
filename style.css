@@ -875,3 +875,59 @@ input, textarea, .msg, .chat-log { -webkit-user-select: text; user-select: text;
 @keyframes dr1 { to { transform: translate3d(34vw, 22vh, 0); } }
 @keyframes dr2 { to { transform: translate3d(-40vw, -18vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .lite .liquid i { animation: none !important; } }
+
+
+/* ---------- project cards: under the hood ---------- */
+.card { position: relative; }
+.hood { position: absolute; left: 0; right: 0; top: 0; height: 12rem; z-index: 6; overflow: auto; padding: .9rem 1.05rem; border-radius: 1rem; background: #17132a; border: 1px solid #a476ff55;
+  opacity: 0; visibility: hidden; transform: translateY(8px) scale(.985); transition: opacity .35s ease, transform .45s cubic-bezier(.22,1,.36,1), visibility .35s; }
+.card.hood-on .hood { opacity: 1; visibility: visible; transform: none; }
+.hood b { display: block; font: .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sec); margin-bottom: .6rem; }
+.hood dl { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: .45rem .8rem; }
+.hood dt { font: .7rem var(--mono); color: #b9a8ee; padding-top: .12rem; }
+.hood dd { font-size: .82rem; line-height: 1.45; color: #e8e2fa; }
+.hood-btn { display: inline-flex; align-items: center; gap: .35rem; margin-top: .55rem; min-height: 36px; padding: .35rem .8rem; border-radius: 9999px; cursor: pointer;
+  font: .72rem var(--mono); color: #d9c8ff; background: #a476ff1a; border: 1px solid #a476ff55; transition: background .2s, border-color .2s; }
+.hood-btn:hover { background: #a476ff33; border-color: #a476ff99; }
+.hood-btn span { color: var(--sec); }
+@media (min-width: 768px) { .hood { height: 18rem; padding: 1.2rem 1.3rem; } .hood dd { font-size: .9rem; } }
+
+/* ---------- toolkit ---------- */
+.tk-legend { display: flex; flex-wrap: wrap; gap: 1.4rem; font: .75rem var(--mono); color: var(--white-icon); margin: -1rem 0 1.4rem; }
+.tk-legend span { display: inline-flex; align-items: center; gap: .45rem; }
+.tk-legend .d { width: 9px; height: 9px; border-radius: 50%; border: 1px solid #ffffff55; }
+.tk-legend .d.daily { background: var(--sec); border-color: var(--sec); }
+.tk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 768px) { .tk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .tk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tk-card { border: 1px solid var(--white-icon-tr); border-radius: 1rem; padding: 1.1rem; background: #1414149c; }
+.tk-card h4 { font-size: .95rem; font-weight: 600; color: #fff; margin-bottom: .75rem; }
+.tk-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tk-chips span { font: .74rem var(--mono); padding: .3rem .65rem; border-radius: 9999px; color: #ffffff99; border: 1px solid #ffffff1f; }
+.tk-chips span.daily { color: #e6d9ff; background: #a476ff22; border-color: #a476ff66; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  
+  .hood { transition: none; }
+}
+.meta .hood-btn { display: flex; width: max-content; }
+
+/* small live clock, top right */
+.live-clock { position: fixed; top: 1.1rem; right: 1.1rem; z-index: 90; display: flex; align-items: center; gap: .45rem; pointer-events: none;
+  font: .72rem var(--mono); letter-spacing: .04em; color: var(--white-icon); font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) { .live-clock { top: 1.9rem; right: 2rem; font-size: .78rem; } }
+
+/* copy buttons: two overlapping squares */
+.copy-btn { display: inline-grid; place-items: center; vertical-align: middle; margin-left: .45rem; width: 34px; height: 34px; padding: 0; border-radius: .6rem; cursor: pointer; color: var(--white-icon);
+  background: #1414149c; border: 1px solid var(--white-icon-tr); transition: color .2s, background .2s, border-color .2s, transform .15s; }
+.copy-btn svg { width: 18px; height: 18px; }
+.copy-btn:hover { color: #fff; background: var(--white-icon-tr); }
+.copy-btn:active { transform: scale(.92); }
+.copy-btn.done { color: #c9ffd2; background: #5ee08a22; border-color: #5ee08a88; }
+@media (pointer: coarse) { .copy-btn { width: 44px; height: 44px; } }
+
+/* clock in the site's own colours: purple digits, soft white label, glass pill */
+.live-clock { padding: .32rem .7rem; border-radius: 9999px; background: #1414149c; border: 1px solid #a476ff40; color: var(--white-icon); letter-spacing: .06em; }
+.live-clock #clock { color: #c9adff; font-weight: 500; }
+.lite .live-clock { background: rgba(24, 22, 32, .92); }

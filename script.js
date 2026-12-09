@@ -47,13 +47,17 @@ const SHOTS = { navrist: ['shots/navrist-1.jpg', 'shots/navrist-3.jpg', 'shots/n
   pitchhop: ['shots/pitchhop-1.jpg', 'shots/pitchhop-2.jpg', 'shots/pitchhop-3.jpg'], hoppin: ['shots/hoppin-1.jpg', 'shots/hoppin-2.jpg', 'shots/hoppin-3.jpg'] };
 const PROJECTS = [
   { title: 'Navrist AI', status: 'Deployed', tag: 'ai.navrist.com', stack: 'Python · RAG · Supabase',
-    bg: 'linear-gradient(135deg,#2a1b52,#a476ff)', code: PROFILE, link: 'https://ai.navrist.com', shots: SHOTS.navrist },
+    bg: 'linear-gradient(135deg,#2a1b52,#a476ff)', code: PROFILE, link: 'https://ai.navrist.com', shots: SHOTS.navrist,
+    hood: [['What', 'Autonomous equity research agent over roughly 2,000 NSE stocks'], ['How', 'RAG on Supabase / PostgreSQL; Python computes every score, the LLM only explains'], ['Stack', 'Python · RAG · Supabase · LLM orchestration'], ['Status', 'Live, built solo']] },
   { title: 'Hilux Nomads', status: 'Deployed', tag: 'hiluxnomads.com', stack: 'Cinematic automotive site',
-    bg: 'linear-gradient(135deg,#1a1a1a,#5a4a2a 60%,#d9a441)', code: PROFILE, link: 'https://hiluxnomads.com', shots: SHOTS.hilux },
+    bg: 'linear-gradient(135deg,#1a1a1a,#5a4a2a 60%,#d9a441)', code: PROFILE, link: 'https://hiluxnomads.com', shots: SHOTS.hilux,
+    hood: [['What', 'A premium, cinematic website for an automotive brand'], ['Type', 'Freelance project'], ['Status', 'Live']] },
   { title: 'PitchHop', status: 'In development', tag: 'Cricket fan trips', stack: 'Next.js · TypeScript',
-    bg: 'linear-gradient(135deg,#0f3d2e,#1f5a45 55%,#d9ae62)', code: 'https://github.com/HarshSV/PitchHop', link: 'https://github.com/HarshSV/PitchHop', shots: SHOTS.pitchhop },
+    bg: 'linear-gradient(135deg,#0f3d2e,#1f5a45 55%,#d9ae62)', code: 'https://github.com/HarshSV/PitchHop', link: 'https://github.com/HarshSV/PitchHop', shots: SHOTS.pitchhop,
+    hood: [['What', 'Cricket fans pick a proposed tour, choose their city and join a hosted group heading to the ground'], ['Stack', 'Next.js · TypeScript · Tailwind'], ['Status', 'In development. Tours are proposals, nothing is bookable yet']] },
   { title: 'Hoppin', status: 'In development', tag: 'Mumbai nightlife crews', stack: 'Next.js · TypeScript',
-    bg: 'linear-gradient(135deg,#141214,#3b4a12 55%,#c6ff3d)', code: 'https://github.com/HarshSV/Hoppin', link: 'https://github.com/HarshSV/Hoppin', shots: SHOTS.hoppin },
+    bg: 'linear-gradient(135deg,#141214,#3b4a12 55%,#c6ff3d)', code: 'https://github.com/HarshSV/Hoppin', link: 'https://github.com/HarshSV/Hoppin', shots: SHOTS.hoppin,
+    hood: [['What', 'Venue-first nightlife discovery and crew coordination for Mumbai'], ['Stack', 'Next.js · TypeScript · MapLibre · Tailwind'], ['Status', 'In development. Sample data, venue staff decide entry']] },
 ];
 
 /* ---------- render ---------- */
@@ -94,6 +98,7 @@ Object.entries(SKILLS).forEach(([name, info], i) => {
 
 document.getElementById('project-grid').innerHTML = PROJECTS.map(p => `
   <div class="card">
+    <div class="hood" aria-hidden="true"><b>Under the hood</b><dl>${(p.hood || []).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
     <a href="${p.link}" target="_blank" rel="noopener" class="block-link" style="display:block">
       <div class="shot" style="--bg:${p.bg}">
         <div class="chrome"><i></i><i></i><i></i><span>${p.link === PROFILE ? 'github.com/HarshSV' : p.tag}</span>${(p.shots && p.shots.length) ? '' : `<em class="st">${p.stack}</em>`}</div>
@@ -103,7 +108,7 @@ document.getElementById('project-grid').innerHTML = PROJECTS.map(p => `
       </div>
     </a>
     <div class="meta">
-      <div class="grow"><h4>${p.title}</h4><span class="status">${p.status}</span></div>
+      <div class="grow"><h4>${p.title}</h4><span class="status">${p.status}</span>${p.hood ? '<button type="button" class="hood-btn" aria-expanded="false"><span>&lt;/&gt;</span> Under the hood</button>' : ''}</div>
       <div class="btns">
         <a target="_blank" rel="noopener" href="${p.code}" aria-label="${p.title} code">${GH}</a>
         <a target="_blank" rel="noopener" href="${p.link}" aria-label="${p.title} preview">${GO}</a>
@@ -151,7 +156,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 
 /* ---------- scroll reveals ---------- */
 (() => {
-  const sel = '.eyebrow, .title, .timeline li, .card, .skills, .two > *, .more, .foot > *, .rest > .icons';
+  const sel = '.eyebrow, .title, .timeline li, .card, .skills, .two > *, .more, .foot > *, .rest > .icons, .tk-legend, .tk-card';
   const els = [...document.querySelectorAll(sel)];
   els.forEach((el, i) => { el.classList.add('reveal'); el.style.setProperty('--d', ((i % 3) * .08) + 's'); });
   const io2 = new IntersectionObserver(es => es.forEach(e => {
@@ -585,6 +590,53 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   frame(performance.now());
 })();
 
+
+/* ---------- live IST clock (with seconds) ---------- */
+(() => {
+  const el = document.getElementById('clock');
+  if (!el) return;
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const tick = () => { if (!document.hidden) el.textContent = fmt.format(new Date()); setTimeout(tick, 1000 - (Date.now() % 1000) + 5); };
+  tick();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) el.textContent = fmt.format(new Date()); });
+})();
+
+/* ---------- project cards: "under the hood" flip ---------- */
+document.getElementById('project-grid').addEventListener('click', e => {
+  const b = e.target.closest('.hood-btn');
+  if (!b) return;
+  const card = b.closest('.card'), on = !card.classList.contains('hood-on');
+  card.classList.toggle('hood-on', on);
+  b.setAttribute('aria-expanded', on); card.querySelector('.hood').setAttribute('aria-hidden', !on);
+  b.lastChild.textContent = on ? ' Back to preview' : ' Under the hood';
+});
+
+/* ---------- toolkit ---------- */
+(() => {
+  const D = 1;   // 1 = used day to day
+  const T = [
+    ['AI and ML', [['AI agents', D], ['RAG', D], ['LLM orchestration', D], ['Machine learning'], ['Deep learning'], ['NLP'], ['Prompt engineering'], ['TensorFlow'], ['scikit-learn'], ['OpenCV'], ['AI automation']]],
+    ['AI coding tools', [['Claude Code', D], ['Codex', D], ['Gemini', D], ['Claude', D], ['ChatGPT', D], ['Antigravity', D]]],
+    ['Backend', [['Python', D], ['FastAPI', D], ['SQL'], ['Flask'], ['REST APIs'], ['TypeScript'], ['JavaScript']]],
+    ['Frontend', [['React', D], ['Next.js', D], ['Vite']]],
+    ['Data', [['PostgreSQL', D], ['Supabase', D], ['Vector embeddings'], ['MySQL'], ['Dashboards'], ['Predictive analytics']]],
+    ['Automation and tools', [['n8n', D], ['Docker', D], ['Git', D], ['Google Opal'], ['Linux'], ['AWS Connect'], ['Genesys Cloud']]],
+  ];
+  const g = document.getElementById('tk-grid');
+  if (g) g.innerHTML = T.map(([n, items]) => `<div class="tk-card"><h4>${n}</h4><div class="tk-chips">${items.map(([t, d]) => `<span class="${d ? 'daily' : ''}">${t}</span>`).join('')}</div></div>`).join('');
+})();
+
+/* ---------- contact: copy email / phone ---------- */
+(() => {
+  const live = document.getElementById('copy-live');
+  document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
+    const v = b.dataset.copy;
+    try { await navigator.clipboard.writeText(v); }
+    catch { const t = document.createElement('textarea'); t.value = v; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
+    b.classList.add('done'); if (live) live.textContent = 'Copied ' + v;
+    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('done'); if (live) live.textContent = ''; }, 1600);
+  }));
+})();
 
 /* ---------- glowing orb cursor (mouse only): a bright core on the pointer, a soft orb trailing it ---------- */
 (() => {
