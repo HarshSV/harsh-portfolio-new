@@ -764,7 +764,7 @@ body.splashing .lead, body.splashing .hero h1, body.splashing .sub, body.splashi
 @media (prefers-reduced-motion: reduce) { .chat-fab.idle img { animation: none; } }
 
 /* icons/buttons: magnetic drift + robot reflex are composed through variables */
-.icon-btn, .btns a, .more, button[type=submit], #main-nav a {
+.icon-btn, .btns a, .more, .live-clock, button[type=submit], #main-nav a {
   translate: calc(var(--mxo, 0px) + var(--rxo, 0px)) calc(var(--myo, 0px) + var(--ryo, 0px)); }
 
 /* chat: iPhone-style liquid glass */
@@ -931,3 +931,32 @@ input, textarea, .msg, .chat-log { -webkit-user-select: text; user-select: text;
 .live-clock { padding: .32rem .7rem; border-radius: 9999px; background: #1414149c; border: 1px solid #a476ff40; color: var(--white-icon); letter-spacing: .06em; }
 .live-clock #clock { color: #c9adff; font-weight: 500; }
 .lite .live-clock { background: rgba(24, 22, 32, .92); }
+
+/* clock: same liquid-glass material as the nav and buttons, with a slow light sheen sweeping across */
+.live-clock { overflow: hidden; border: 0; padding: .36rem .8rem;
+  background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(255,255,255,.04), 0 0 18px #a476ff22;
+  -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); }
+.live-clock::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.05) 38%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.live-clock::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; will-change: transform;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.30), transparent); transform: translateX(-160%) skewX(-18deg); animation: clockSheen 7s ease-in-out 1.5s infinite; }
+@keyframes clockSheen { 0% { transform: translateX(-160%) skewX(-18deg); } 28%, 100% { transform: translateX(340%) skewX(-18deg); } }
+.live-clock #clock { position: relative; z-index: 1; }
+.lite .live-clock { background: linear-gradient(145deg, rgba(60,56,76,.95), rgba(28,26,38,.95)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) { .live-clock::after { animation: none; } }
+
+/* six nav items: a little more room on desktop */
+@media (min-width: 768px) { #main-nav, #main-nav.scrolling { width: min(620px, 88%); } }
+
+/* clock behaves like the icon buttons: pointer light, lift, jelly press, magnetic drift, robot reflex, tap ripple */
+.live-clock { pointer-events: auto; cursor: default; user-select: none; -webkit-user-select: none; --ga: 0;
+  background: radial-gradient(110px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,var(--ga)), transparent 65%), linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  transition: transform .6s var(--spring), box-shadow .3s; }
+.live-clock #clock { display: inline-block; }
+.live-clock:hover { --ga: .26; transform: translateY(-3px) scale(1.07); box-shadow: 0 16px 36px rgba(0,0,0,.4), 0 0 28px #a476ff44, inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.04); }
+.live-clock:active { transform: scale(.9); transition-duration: .12s; }
+.lite .live-clock { background: linear-gradient(145deg, rgba(60,56,76,.95), rgba(28,26,38,.95)); }
+@media (hover: none), (pointer: coarse) { .live-clock:hover { --ga: 0; transform: none; box-shadow: 0 10px 28px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(255,255,255,.04), 0 0 18px #a476ff22; } .live-clock:active { transform: scale(.94); } }

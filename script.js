@@ -356,8 +356,8 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 
 /* ---------- liquid glass: pointer light + tap ripple ---------- */
 (() => {
-  const glass = '.icon-btn, .btns a, .more, #main-nav, .chat-form button, .chat-sugg button, .chat-x';
-  const tap = '.icon-btn, .btns a, .more, button[type=submit], .skill';
+  const glass = '.icon-btn, .btns a, .more, .live-clock, #main-nav, .chat-form button, .chat-sugg button, .chat-x';
+  const tap = '.icon-btn, .btns a, .more, .live-clock, button[type=submit], .skill';
   document.addEventListener('pointermove', e => {
     const el = e.target.closest && e.target.closest(glass);
     if (!el) return;
@@ -380,7 +380,7 @@ document.getElementById('contact-form').addEventListener('submit', e => {
 /* ---------- reluctant magnetic hover: elements drift toward the cursor slowly, as if resisting ---------- */
 (() => {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const sel = '.icon-btn, .btns a, .more, button[type=submit], #main-nav a';
+  const sel = '.icon-btn, .btns a, .more, .live-clock, button[type=submit], #main-nav a';
   const st = new WeakMap(), live = new Set();
   let raf = 0;
   const get = el => { let s = st.get(el); if (!s) { s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; st.set(el, s); } return s; };
@@ -596,7 +596,11 @@ document.getElementById('contact-form').addEventListener('submit', e => {
   const el = document.getElementById('clock');
   if (!el) return;
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-  const tick = () => { if (!document.hidden) el.textContent = fmt.format(new Date()); setTimeout(tick, 1000 - (Date.now() % 1000) + 5); };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick = () => {
+    if (!document.hidden) { el.textContent = fmt.format(new Date()); if (!calm && el.animate) el.animate([{ transform: 'scale(1.09, .92)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
+    setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+  };
   tick();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) el.textContent = fmt.format(new Date()); });
 })();
@@ -930,7 +934,7 @@ document.getElementById('project-grid').addEventListener('click', e => {
 /* ---------- reflex: icons and buttons dodge the robot when it flies past, then settle back ---------- */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const els = [...document.querySelectorAll('.icon-btn, .btns a, .more')];
+  const els = [...document.querySelectorAll('.icon-btn, .btns a, .more, .live-clock')];
   const st = new Map(els.map(el => [el, { x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0 }]));
   let raf = 0, lastT = 0;
   function update() {
